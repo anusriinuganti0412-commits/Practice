@@ -38,6 +38,24 @@ jobs:
       - name: Compile backend and model code
         run: python -m compileall -q app src
 
+      - name: Download production model release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release download model-v1.0.0 \
+            --repo "$GITHUB_REPOSITORY" \
+            --pattern "ticketrouter-model-v1.zip" \
+            --dir release
+
+      - name: Extract production model
+        run: |
+          mkdir -p models
+          unzip -o release/ticketrouter-model-v1.zip -d models
+
+          test -f models/config.json
+          test -f models/model.pt
+          test -f models/featurizer.json
+
       - name: Run backend unit tests
         run: python -m pytest -v
 
@@ -120,6 +138,6 @@ jobs:
           context: .
           push: true
           tags: |
-            ghcr.io/${{ github.repository }}:latest
-            ghcr.io/${{ github.repository }}:${{ github.sha }}
+            ghcr.io/anusriinuganti0412-commits/practice:latest
+            ghcr.io/anusriinuganti0412-commits/practice:${{ github.sha }}
 
